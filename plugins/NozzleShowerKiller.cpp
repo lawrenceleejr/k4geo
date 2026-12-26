@@ -34,8 +34,10 @@ namespace sim {
    *  Stepping action that stops tracks buried so deep in the shielding nozzles of a muon collider
    *  detector that neither they nor their descendants are expected to come out again.
    *
-   *  "Depth" is the shortest distance to the outer surface of the nozzle volume the track is in
-   *  (the bore is treated as filled). Shielding from the other nozzle layers is ignored.
+   *  "Depth" is the shortest distance to the outer surface of the nozzle volume the track is in,
+   *  or BoreWeight times the distance to its inner surface if that is less. The bore matters because
+   *  soft electrons that reach it follow the magnetic field back to the interaction point.
+   *  Shielding from the other nozzle layers is ignored.
    *  A track is stopped only if ALL of the following hold:
    *   - its energy is below MuonStoppingPower * depth, i.e. even a muon carrying away all of
    *     it would range out. Energetic particles are hence followed until they have showered;
@@ -55,7 +57,8 @@ namespace sim {
     /// Outline of a volume in the (z, r) half-plane, and its gamma attenuation lengths
     struct Shield {
       const G4LogicalVolume* volume{nullptr};
-      std::vector<std::array<double, 2>> outline{};
+      std::vector<std::array<double, 2>> outer{};
+      std::vector<std::array<double, 2>> inner{};
       std::vector<double> attenuation{};
     };
 
@@ -65,6 +68,7 @@ namespace sim {
     std::string m_regionName{};
     double m_emDepth{0};
     double m_hadronDepth{0};
+    double m_boreWeight{0};
     double m_photoNuclearThreshold{0};
     double m_muonStoppingPower{0};
     bool m_dryRun{false};
@@ -83,6 +87,7 @@ namespace sim {
       declareProperty("Region", m_regionName = "NozzleRegion");
       declareProperty("EMDepth", m_emDepth = 10.);
       declareProperty("HadronDepth", m_hadronDepth = 30. * CLHEP::cm);
+      declareProperty("BoreWeight", m_boreWeight = 1.);
       declareProperty("PhotoNuclearThreshold", m_photoNuclearThreshold = 6. * CLHEP::MeV);
       declareProperty("MuonStoppingPower", m_muonStoppingPower = 20. * CLHEP::MeV / CLHEP::cm);
       declareProperty("DryRun", m_dryRun = false);
@@ -174,11 +179,12 @@ namespace sim {
       }
 
       const Shield& shield = getShield(volume);
-      if (shield.outline.empty())
+      if (shield.outer.empty())
         return false;
       const G4ThreeVector pos =
           step->GetPreStepPoint()->GetTouchable()->GetHistory()->GetTopTransform().TransformPoint(track->GetPosition());
-      const double depth = distance(shield, pos.z(), pos.perp());
+      const double depth = std::min(distance(shield.outer, pos.z(), pos.perp()),
+                                    m_boreWeight * distance(shield.inner, pos.z(), pos.perp()));
 
       if (energy > m_muonStoppingPower * depth)
         return false;
@@ -187,11 +193,11 @@ namespace sim {
       return depth > m_hadronDepth;
     }
 
-    static double distance(const Shield& shield, double z, double r) {
+    static double distance(const std::vector<std::array<double, 2>>& outline, double z, double r) {
       double best = std::numeric_limits<double>::max();
-      for (std::size_t i = 1; i < shield.outline.size(); ++i) {
-        const auto& [z0, r0] = shield.outline[i - 1];
-        const auto& [z1, r1] = shield.outline[i];
+      for (std::size_t i = 1; i < outline.size(); ++i) {
+        const auto& [z0, r0] = outline[i - 1];
+        const auto& [z1, r1] = outline[i];
         const double dz = z1 - z0, dr = r1 - r0, len2 = dz * dz + dr * dr;
         const double t = len2 > 0 ? std::clamp(((z - z0) * dz + (r - r0) * dr) / len2, 0., 1.) : 0.;
         best = std::min(best, std::hypot(z - z0 - t * dz, r - r0 - t * dr));
@@ -225,10 +231,12 @@ namespace sim {
         return;
       }
       const int last = par->Num_z_planes - 1;
-      shield.outline.push_back({par->Z_values[0], 0.});
-      for (int i = 0; i <= last; ++i)
-        shield.outline.push_back({par->Z_values[i], par->Rmax[i]});
-      shield.outline.push_back({par->Z_values[last], 0.});
+      shield.outer.push_back({par->Z_values[0], par->Rmin[0]});
+      for (int i = 0; i <= last; ++i) {
+        shield.outer.push_back({par->Z_values[i], par->Rmax[i]});
+        shield.inner.push_back({par->Z_values[i], par->Rmin[i]});
+      }
+      shield.outer.push_back({par->Z_values[last], par->Rmin[last]});
 
       G4EmCalculator calculator;
       double longest = 0;
