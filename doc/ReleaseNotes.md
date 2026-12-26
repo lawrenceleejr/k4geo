@@ -1,3 +1,440 @@
+# v00-28
+
+* 2026-12-09 Juan Miguel Carceller ([PR#684](https://github.com/key4hep/k4geo/pull/684))
+  - Require DD4hep 1.39.
+
+* 2026-12-08 Giovanni Marchiori ([PR#698](https://github.com/key4hep/k4geo/pull/698))
+  - improve the material seen by DDKalTest in IDEA_o1_v04 / ALLEGRO_o1_v03
+
+* 2026-12-08 armin-ilg ([PR#696](https://github.com/key4hep/k4geo/pull/696))
+  - Updating vertex/silicon wrapper detailed builders to also assign DetElements and surfaces to insensitive volumes. This fixes https://github.com/key4hep/k4geo/issues/686.
+
+* 2026-11-25 Juan Miguel Carceller ([PR#693](https://github.com/key4hep/k4geo/pull/693))
+  - Remove legacy simulation and reconstruction examples that are no longer referenced. Keep the steering files and visualization macro used by tests and scripts.
+
+* 2026-11-25 Joshua Beirer ([PR#685](https://github.com/key4hep/k4geo/pull/685))
+  - ALLEGRO_o1_v04, ALLEGRO_o2_v01, IDEA_o1_v04, IDEA_o2_v01: reduce the world volume from a cube of 25 m half-length to the extent of the outermost volumes plus a 50 cm margin.
+
+* 2026-11-24 Ulrich Einhaus ([PR#694](https://github.com/key4hep/k4geo/pull/694))
+  - Bug fix to #681 : adds <fields> environment around simple antisolenoid field.
+
+* 2026-11-23 andread3vita ([PR#690](https://github.com/key4hep/k4geo/pull/690))
+  - Updated the `tracking_volume` in the parallel world geometry: changed the material from `Air` to `Vacuum` and set `connected` to `false` instead of `true`. This ensures the tracking volume is defined as a vacuum region and is no longer connected to the surrounding geometry.
+  - Add `tracking_volume` to IDEA_o2_v01
+
+* 2026-11-20 Ulrich Einhaus ([PR#681](https://github.com/key4hep/k4geo/pull/681))
+  Introduces MDI options with simple antisolenoid:
+  - adds a v02 to both shape- and CAD-based FCCee MDIs, by adding a corresponding folder and a collection.xml
+  - the difference: v02 uses the simple antisolenoid (copied from CLD) instead of the detailed antisolenoid field map 
+  
+  Adapts the ILD FCCee_v01 and v02 geometry:
+  - to use the shape-based MDI rather than the CAD-based one
+  - to use the new version with the simple antisolenoid field
+  
+  This fixes the tracking issue in ILD, as it cannot handle inhomogeneous magnetic fields.
+  In addition, the CAD-based MDI computes a lot slower than the shape-based one and it handles material budget incorrectly, see issue #680 .
+
+* 2026-11-19 Juan Miguel Carceller ([PR#692](https://github.com/key4hep/k4geo/pull/692))
+  - Put the file-local helpers in several detector constructors in unnamed namespaces, so they are not exported from the plugin libraries.
+   - Remove the unused `tForArcLength` from `ECalEndcap_Turbine_o1_v0{1,2,3}` and an unused counter from `ECalEndcap_Turbine_o1_v03`.
+
+* 2026-11-19 Juan Miguel Carceller ([PR#689](https://github.com/key4hep/k4geo/pull/689))
+  - Put the file-local helpers in several detector constructors in unnamed namespaces, so they are not exported from the plugin libraries.
+   - Remove the unused `tForArcLength` from `ECalEndcap_Turbine_o1_v0{1,2,3}` and an unused counter from `ECalEndcap_Turbine_o1_v03`.
+
+* 2026-11-17 andread3vita ([PR#683](https://github.com/key4hep/k4geo/pull/683))
+  - Set the magnetic field outside the muon systems to zero for IDEA, ALLEGRO, CLD_o5_v01 and CLD_o2_v09.
+
+* 2026-11-10 Sanghyun Ko ([PR#682](https://github.com/key4hep/k4geo/pull/682))
+  - Fix bug that the IDEA o2 HCAL endcap cell ID metadata is encoded with the barrel one
+
+* 2026-11-10 Giovanni Marchiori ([PR#676](https://github.com/key4hep/k4geo/pull/676))
+  - Place the turbine ECAL endcap cells of each wheel in a dedicated mother volume to reduce memory and initialisation time
+
+* 2026-11-10 Giovanni Marchiori ([PR#672](https://github.com/key4hep/k4geo/pull/672))
+  - Install helper surfaces at the inner face of the ECal, used by the tracking (e.g. ConformalTracking in k4Reco) to extrapolate the tracks to the calorimeter
+
+* 2026-11-02 Juan Miguel Carceller ([PR#678](https://github.com/key4hep/k4geo/pull/678))
+  - Fix the install RPATH changing to lib64 after rerunning CMake.
+
+# v00-27
+
+* 2026-10-29 Juan Miguel Carceller ([PR#625](https://github.com/key4hep/k4geo/pull/625))
+  - Hardcode generic `tracker` or `calorimeter` sensitive-detector types in geometry constructors and remove XML type overrides and obsolete sensitive-detector labels.
+
+* 2026-10-25 Juan Miguel Carceller ([PR#675](https://github.com/key4hep/k4geo/pull/675))
+  - Remove unused `m_offsetrho` member to fix the Clang warning.
+
+* 2026-10-23 armin-ilg ([PR#674](https://github.com/key4hep/k4geo/pull/674))
+  - Make sure silicon wrapper is the same between ALLEGRO_o1_v04 and ALLEGRO_o1_03 (see https://github.com/key4hep/k4geo/issues/673)
+
+* 2026-10-22 Edi ([PR#669](https://github.com/key4hep/k4geo/pull/669))
+  - Create ALFA compact folder `FCCee/ALFA/compact/`
+   - Add `ALFA_o1_v00.xml` master geo file 
+   - Add `OuterTrackerBarrel_o1_v00.xml` using 
+      - `detector/tracker/VertexBarrel_detailed_o1_v03_geo.cpp`
+      - Geometry invariance of IDEA_o1_v04 tested w/ node traversal using [this script](https://github.com/Edler1/ALFA-config/tree/main/geo_compare)
+      - (VTX + SiWr) Simulation/Digitization invariance of IDEA_o1_v04 tested using [this script](https://github.com/Edler1/ALFA-config/tree/main/sim_compare)
+   - Minor changes to `VertexBarrel_detailed_o1_v03_geo.cpp`
+      - Add support for `Tube` component in rectangular components
+      - Add support rphi spacing between sensors `step_rhi`
+      - Add support for multiple sensors on same stave via "type" flag
+      - Add support for multiple sensors along rphi for not curved/rectangular sensors
+   - Add `Grainita_ECAL_Barrel_o1_v02.xml` using [by Fangyi Guo]
+      - reference: [FCC Full Sim Working Meeting](https://indico.cern.ch/event/1707475/#47-status-of-grainita-simulati)
+      - `detector/calorimeter/Grainita_ECAL_Barrel_v02.cpp`
+      - `detectorSegmentations/include/detectorSegmentations/FCCSWGridRhoPhiTheta_k4geo.h`
+      - `detectorSegmentations/src/FCCSWGridRhoPhiTheta_k4geo.cpp`
+      - `plugins/GrainitaCaloSDAction.h`
+      - `plugins/GrainitaCaloSDAction.cpp`
+
+* 2026-09-29 pablo ([PR#668](https://github.com/key4hep/k4geo/pull/668))
+  - Add dd4hep2root.py to bin
+
+* 2026-09-28 andread3vita ([PR#665](https://github.com/key4hep/k4geo/pull/665))
+  - Set the flag controlling how workers share events to `false` when running in single-threaded mode. This change applies to the steering file in the examples.
+
+* 2026-09-25 pablo ([PR#667](https://github.com/key4hep/k4geo/pull/667))
+  - Store predefined ROOT colors before loading the file in `dd4hep2root.py`
+  - Link `detector_types.xml` in IDEA_o1_v01 to make conversion work
+
+* 2026-09-23 Thomas Madlener ([PR#612](https://github.com/key4hep/k4geo/pull/612))
+  - Adding FCC-SEED vertex detector layout as option to ILD (see https://github.com/iLCSoft/ILDConfig/pull/188), ALLEGRO, IDEA, and CLD (option CLD_o5_v01)
+  - Fixing CLD disk material budget from CLD_o2_v09 and CLD_o5_v01 on (https://github.com/key4hep/k4geo/issues/613)
+  - Updating ALLEGRO vertex detector and silicon wrapper properties: 20x20 µm^2 pixels everywhere in vertex, 50x50 µm^2 pitch pixels in SiWr, only one layer of SiWr (see https://github.com/key4hep/k4geo/issues/617)
+  - Refactoring IDEA/ALLEGRO vertex detector. Inner vertex, outer vertex, and disks are now in separate xml files and can be flexibly combined (see `VertexComplete_o1_v04.xml`). Ultra-light inner vertex is in a standalone xml file (`VertexInnerBarrelUltraLight_o1_v04.xml`)
+
+* 2026-09-22 Archil Durglishvili ([PR#666](https://github.com/key4hep/k4geo/pull/666))
+  - ALLEGRO HCAL Endcap pseudo-layer position calculation is fixed for PandoraPFA.
+
+* 2026-09-22 pablo ([PR#662](https://github.com/key4hep/k4geo/pull/662))
+  - Map volumes to their closest predefined ROOT color in `utils/dd4hep2root.py`
+
+* 2026-09-21 Juan Miguel Carceller ([PR#651](https://github.com/key4hep/k4geo/pull/651))
+  - Remove Lorenzo Pezzotti as CODEOWNER for FCCee IDEA geometries
+
+* 2026-09-17 Massimo Casarsa ([PR#658](https://github.com/key4hep/k4geo/pull/658))
+  * Introduce MuSIC_v3, an updated MuSIC detector geometry.
+  * Instrument each nozzle with three silicon-detector disks forming the Forward Tracker, housed in air gaps within the nozzle.
+  * Reduce the number of vertex barrel and endcap layers and correct their layer IDs.
+  * Remove the yoke iron and use the HCAL barrel as the magnetic flux return.
+
+* 2026-09-14 Federico Meloni ([PR#663](https://github.com/key4hep/k4geo/pull/663))
+  - Added missing include `<numbers>` in FCCSWEndcapTurbine_k4geo.cpp to allow for macOS native builds
+
+* 2026-09-09 pablo ([PR#655](https://github.com/key4hep/k4geo/pull/655))
+  - Remove beam pipe vis attributes left from MDI
+  - Add remaining beam pipe vis attributes to ALLEGRO o1_v03, o1_v04 and o2_v01
+  - Add remaining beam pipe vis attributes to IDEA o1_v03, o1_v04 and o2_v01
+  - Add display.xml to IDEA_o2_v01_CI
+
+* 2026-09-09 Joshua Beirer ([PR#652](https://github.com/key4hep/k4geo/pull/652))
+  - Use air instead of vacuum for SCEPCal main and timing layer envelope volumes, avoiding unphysical vacuum regions that can trap low-energy charged particles in the magnetic field.
+
+* 2026-09-09 pablo ([PR#646](https://github.com/key4hep/k4geo/pull/646))
+  - Create `display.xml` file in `ILD_common_FCCee/` for `vis` attributes that do not exist on `ILD_common_v02/`.
+  - Solve dangling references from CAD imported beam pipe.
+
+* 2026-09-09 pablo ([PR#645](https://github.com/key4hep/k4geo/pull/645))
+  - Group vis definitions in a single `FCChh_Visualisation.xml` file.
+  - Rename `MuonEnvelopeVis` tag to `MuonAirEnvelopeVis` to avoid collision. 
+  - Fix typo in `exthcal_barrel_layer_vis` and `exthcal_barrel_seq1_vis`. 
+  - Add missing definitions for `violet` and `BlueVisTrans` tags. 
+  - Rename `FCChh_Visualisation.xml` to `display.xml`.
+  - Move `display.xml` to `common/` folder
+
+* 2026-09-08 SanghyunKo ([PR#659](https://github.com/key4hep/k4geo/pull/659))
+  - Fix detector type for IDEA o2 HCAL endcap
+
+* 2026-09-05 Juan Miguel Carceller ([PR#657](https://github.com/key4hep/k4geo/pull/657))
+  - Fix Alma 9 CI build by removing an unused variable.
+
+* 2026-09-04 pablo ([PR#643](https://github.com/key4hep/k4geo/pull/643))
+  - Create ```display.xml``` file with vis attributes for each CLD version
+  - Fix dangling references in each version
+
+* 2026-09-03 Joshua Beirer ([PR#654](https://github.com/key4hep/k4geo/pull/654))
+  - Pinned all GitHub actions to the full commit hash of their latest tag, so that a re-tagged action cannot silently change what runs in CI. The corresponding tag is kept as a comment on each line.
+    - `actions/checkout`: `v3`/`v4` -> `v7.0.1`
+    - `cvmfs-contrib/github-action-cvmfs`: `v5` -> `v5.5`
+    - `aidasoft/run-lcg-view`: `v4` -> `v6.0.2`
+  - Added a Dependabot configuration that checks for GitHub action updates weekly, to keep the pinned hashes up to date.
+
+* 2026-09-03 Joshua Beirer ([PR#653](https://github.com/key4hep/k4geo/pull/653))
+  - Bump to github-action-cvmfs@v5
+
+* 2026-09-02 mattiasoldani ([PR#650](https://github.com/key4hep/k4geo/pull/650))
+  - Update to the ALLEGRO HCAL geometry to make the detector structure more realistic, correct for some bugs and improve code readability. Further details can be found in the slides [26_07_soldani_allegro_hcal_k4geo_update.pdf](https://github.com/user-attachments/files/31649468/26_07_soldani_allegro_hcal_k4geo_update.pdf).
+
+* 2026-09-01 David ([PR#578](https://github.com/key4hep/k4geo/pull/578))
+  - Given phi symmetry in calorimeter, each phi wedge is now created from same logical volume hierarchy. This reduction in number of independent physical volumes created in SCEPCal saves O(8GB) of RSS.
+  - organized SCEPCal main layer and timing layer codes to move barrel and endcap creation into separate functions. Cache expensive/repeated function called into local variables.
+
+* 2026-08-31 Peter Onyisi ([PR#649](https://github.com/key4hep/k4geo/pull/649))
+  - Fix STT phi computations in `STT_info`: correctly include superlayer offsets and fix bug mixing local and global layer number; use defined constants instead of hard-coded floats
+  - Fix sign of `STT_info` stereo angle to match GEANT geometry
+
+* 2026-08-31 pablo ([PR#639](https://github.com/key4hep/k4geo/pull/639))
+  - Create `display.xml` file with vis attributes for each ALLEGRO version
+  - Fix dangling references in each version
+  - Fix typo with `hcal_master_vis` and `hcal_support_vis` vis definitions for HCAL Barrel and Endcaps.
+  - Fix typo with `endcapHcal_air_vis` vis definition for HCal Endcaps.
+  - Fix typo with `endcapHcal_barrel_layer_vis` and `endcapHcal_barrel_seq1_vis` vis definitions for Hcal Endcaps.
+  - Fix typo with `emec_envelope_vis` vis definition for ECal Endcaps.
+  - Rename `colors.xml` to `display.xml` in IDEA and update all comments.
+
+* 2026-08-25 John (JP) Dervan ([PR#642](https://github.com/key4hep/k4geo/pull/642))
+  - Fix `BoronOxide` material definition in `MAIA_v0`, `MuColl_v1`, `MuSIC_v2`; no boron present in composite definition, so boron neutron-capture cross section in muon system's `PyrexGlass` was zero.
+  - Fix `MAIA_v0` beampipe. Previously filled with `Air` instead of `Beam`. Also the beampipe walls did not reach the nozzles.
+
+* 2026-08-25 Federico Meloni ([PR#640](https://github.com/key4hep/k4geo/pull/640))
+  - Add initial realistic description of magnetic field for MAIA's central solenoid (MAIA_fieldMap_Solenoid5T_v1.root). A second xml using the field map is introduced alongside the analytic one with a test to keep them from drifting.
+
+* 2026-08-24 SanghyunKo ([PR#644](https://github.com/key4hep/k4geo/pull/644))
+  - Move the IDEA o2 test geometry back to FCCee/IDEA subfolder (follow-up of #611).
+
+* 2026-08-18 Thomas Madlener ([PR#636](https://github.com/key4hep/k4geo/pull/636))
+  - Remove the population of the `NeighbourSurfacesData` from the detector drivers as these are never used downstream by anything that is in production (or still being actively developed)
+  - Remove LCIO as a dependency because it is no longer necessary
+  - Deprecate the `K4GEO_USE_LCIO` option and default it to `OFF`.
+
+* 2026-08-17 Federico Meloni ([PR#638](https://github.com/key4hep/k4geo/pull/638))
+  - Extended MAIA's B solenoidal B field to zmax="ECalEndcap_min_z+2*env_safety" so that track states on the endcap face get a non-zero omega
+
+* 2026-08-16 SanghyunKo ([PR#611](https://github.com/key4hep/k4geo/pull/611))
+  - Correct the `DetType` flag of the IDEA o2 fiber HCAL from ECAL to HCAL, with the correct barrel and endcap flag
+  - Add the `DetType` flag for the IDEA o2 crystal ECAL
+  - Add the `dd4hep::rec::LayeredCalorimeterData` for the IDEA o2 ECAL & HCAL
+  - Fixing the bug that `nGamma` in the IDEA o2 crystal ECAL wasn't set properly in the endcap
+  - Add the truth Edep collection for the IDEA o2 fiber HCAL (needed for the truth linking)
+  - Properly populate the calo hit contributions for the IDEA o2 crystal ECAL (previously empty, needed for the truth linking)
+  - Add a CI test for IDEA o2 with a partial geometry of (Δθ, Δφ) = (30 deg, 30 deg) of ECAL & HCAL
+
+* 2026-08-15 Thomas Madlener ([PR#637](https://github.com/key4hep/k4geo/pull/637))
+  - Backport multithreading support to the DRC EDM4hep output action from the upstream EDM4hep output action that have been missing so far.
+
+* 2026-08-14 Joshua Beirer ([PR#628](https://github.com/key4hep/k4geo/pull/628))
+  - Reduced per-step DRTubes VolumeID encoding overhead by reusing the configured readout coder and caching its field indexes and constant fields
+  - Removed duplicated DRTubes readout descriptors and system IDs; CellID encoding now follows the compact detector configuration
+  - Corrected the DREndcapTubes detector metadata to identify it as an endcap
+
+# v00-26
+
+* 2026-08-13 Federico Meloni ([PR#633](https://github.com/key4hep/k4geo/pull/633))
+  - Removed unused dependencies on LCIO classes from TrackerBarrel_o1_v06 and ZSegmentedPlanarTracker
+  - Removed drivers not depending on LCIO from K4GEO_USE_LCIO exclusion list in CMakeLists
+
+* 2026-08-13 Andreas Loeschcke Centeno ([PR#626](https://github.com/key4hep/k4geo/pull/626))
+  - Smaller README updates
+    - Moved CLD to FCCee detectors
+    - Added muon collider detectors
+
+* 2026-08-12 pablo ([PR#630](https://github.com/key4hep/k4geo/pull/630))
+  - Create `colors.xml` file with vis attributes for each IDEA version
+  - Fix dangling references in each version
+  - Fix dangling references in other configs that include isolated files from IDEA_o1_v03 and IDEA_o1_v04, now that the `vis` tags have been removed from them
+  - Solve `Error. Files with the same name but different contents` from tests, by removing the `vis` tags from the files below, thus matching IDEA's new content:
+    - `FCCee/ALLEGRO/compact/ALLEGRO_o1_v01/SimplifiedDriftChamber.xml`
+    -  `FCCee/ALLEGRO/compact/ALLEGRO_o1_v01/Vertex.xml`
+    - `FCCee/ALLEGRO/compact/ALLEGRO_o1_v01/Beampipe.xml`
+    - `FCCee/ALLEGRO/compact/ALLEGRO_o1_v02/Vertex.xml`
+    - `FCCee/ALLEGRO/compact/ALLEGRO_o1_v02/Beampipe.xml`
+  - Consequently, create `colors.xml` file for ALLEGRO_o1_v01 with the removed `vis` tags. 
+  - Consequently, create `colors.xml` file for ALLEGRO_o1_v02 with the removed `vis` tags.
+
+* 2026-08-11 Federico Meloni ([PR#631](https://github.com/key4hep/k4geo/pull/631))
+  - Fixed propagation of cmake arguments to turn off lcio dependencies.
+
+* 2026-08-06 Erich Varnes ([PR#629](https://github.com/key4hep/k4geo/pull/629))
+  This PR fixes a few small errors in cell positioning (  detectorSegmentations/src/FCCSWEndcapTurbine_k4geo.cpp ) and updates the xml to calculate the geometry in a consistent way as was done in the code.  The detector code was also modified to read the radiusRatio parameter from the xml rather than calculating it, to prevent any divergences between values in the future.  Some variables in the xml were also given more descriptive names to improve readability.
+  
+  In the process of these updates, I noticed that the calibration and upstream versions of the xml had fallen out of sync with the default xml, so these have been updated as well.
+
+* 2026-08-03 Joshua Beirer ([PR#624](https://github.com/key4hep/k4geo/pull/624))
+  Fix flat index in turbine endcap local z lookup
+
+* 2026-08-03 Joshua Beirer ([PR#623](https://github.com/key4hep/k4geo/pull/623))
+  Fix z index decoding in turbine endcap getLocalZ
+
+* 2026-07-31 Juan Miguel Carceller ([PR#622](https://github.com/key4hep/k4geo/pull/622))
+  - Removed unused private fields (m_phiBins, m_offsetPhi, m_rhoBins) from FCCSWEndcapTurbine_k4geo class to eliminate compiler warnings
+
+* 2026-07-29 Juan Miguel Carceller ([PR#619](https://github.com/key4hep/k4geo/pull/619))
+  - Remove a few unused functions in detectorCommon
+
+* 2026-07-29 Erich Varnes ([PR#608](https://github.com/key4hep/k4geo/pull/608))
+  Implements the correct position calculation where the position() method of the segmentation returns the location of the segmented readout cell with respect to its parent G4 volume.  Since there are some calculation steps involved for one of the coordinates, the calculations are done on the first call and then cached to speed things up.  Ideally this would be done in the commonSetup() method, but some needed quantities (m_offsetRho, m_offsetZ) are not initialized before commonSetup() is run.
+  
+  Needs to be syncronized with corresponding k4RecCalorimeter PR (https://github.com/HEP-FCC/k4RecCalorimeter/pull/264) so that the reconstructed cell positions are also correct.
+
+* 2026-07-27 Juan Miguel Carceller ([PR#621](https://github.com/key4hep/k4geo/pull/621))
+  - Fix thickness in the sense wires in the drift chamber, where the radius of the tubes is set to the thickness causing them to have a diameter of 2*thickness
+
+* 2026-07-27 Joshua Beirer ([PR#620](https://github.com/key4hep/k4geo/pull/620))
+  - Fixed severe simulation slowdowns in DRcalo and pre-shower sensitive detectors by using keyed calorimeter hit lookups.
+
+* 2026-07-27 Andreas Loeschcke Centeno ([PR#618](https://github.com/key4hep/k4geo/pull/618))
+  - Updating k4geo README
+
+* 2026-06-29 armin-ilg ([PR#606](https://github.com/key4hep/k4geo/pull/606))
+  - Improved the module and layer numbering scheme in vertex and silicon wrapper, allowing for layer IDs to be consistently used (1 layerID for one layer, 2 layerIDs for two layers in silicon wrapper, and no usage of 'side' value for ultra-light inner vertex).
+  - Properly interfacing in the case of two silicon wrapper layers with bib-studies  (see https://github.com/HEP-FCC/bib-studies/pull/19)
+  - Realistic sensitive/insensitive thickness in IDEA/ALLEGRO inner vertex (6.5 µm insensitive, then 43.5 µm sensitive, after discussion with ARCADIA experts)
+  - Redefine trapezoidal used to approximate curved sensors so that the average trapezoid width is equal to the sensor surface width.
+
+* 2026-06-28 Juan Miguel Carceller ([PR#610](https://github.com/key4hep/k4geo/pull/610))
+  - Fix compiler warnings about an implicit copy constructor
+
+* 2026-06-26 Giovanni Marchiori ([PR#609](https://github.com/key4hep/k4geo/pull/609))
+  - add method to return number of wheels for Turbine endcap segmentation
+
+* 2026-06-24 BrieucF ([PR#607](https://github.com/key4hep/k4geo/pull/607))
+  - [FCCee] Put envelope DCH parameters in DectDimensions and resize ALLEGRO DCH
+
+* 2026-06-18 Stefano Franchellucci ([PR#581](https://github.com/key4hep/k4geo/pull/581))
+  - Implementation of `WireTracker_info` interface structure, generalizing the DD4HEP implementation of the `DCH_info` helper struct. The latter is now a child struct of `WireTracker_info`, together with the new `STT_info_struct`.
+  - Update naming convention in the Straw Tube Tracker (`multilayer` -> `superlayer`) for easier code sharing with Drift Chamber.
+
+# v00-25
+
+* 2026-06-11 sss ([PR#594](https://github.com/key4hep/k4geo/pull/594))
+  - Fix position calculations for Allegro HCal segmentations so that the positions are correct on the hits output by the simulation.
+
+* 2026-06-04 Maxwell Cui ([PR#604](https://github.com/key4hep/k4geo/pull/604))
+  - Exclude `TrackerEndcap_o2_v07_geo.cpp` when LCIO is disabled in the build
+
+* 2026-06-04 Juan Miguel Carceller ([PR#603](https://github.com/key4hep/k4geo/pull/603))
+  - Declare two members of GridDRcalo_k4geo as part of the class. Dynamic allocation is not needed, and mutable expresses how they are being changed in a const method. The behaviour is the same as now, but it is more explicit.
+
+* 2026-06-03 Juan Miguel Carceller ([PR#602](https://github.com/key4hep/k4geo/pull/602))
+  - Fix an out of bounds access in `CaloEndcapDiscs_o1_v01_geo.cpp` by creating the vectors with the correct number of elements, to make sure the vector has enough elements.
+
+* 2026-05-20 Stefano Franchellucci ([PR#598](https://github.com/key4hep/k4geo/pull/598))
+  - Add SurfaceManager plugins in ALLEGRO_o2_v01, allowing for tracker hit digitization
+
+* 2026-05-16 Victor Schwan ([PR#597](https://github.com/key4hep/k4geo/pull/597))
+  - ILD Documentation: Add a paragraph on the difference between *simulation* and *reconstruction* detector models
+
+* 2026-05-14 Juan Miguel Carceller ([PR#596](https://github.com/key4hep/k4geo/pull/596))
+  - Delete a test that was never run
+
+* 2026-05-07 sss ([PR#595](https://github.com/key4hep/k4geo/pull/595))
+  - Fix some warnings seen when compiling with clang.
+
+* 2026-05-06 andread3vita ([PR#592](https://github.com/key4hep/k4geo/pull/592))
+  - Update the z boundary of the magnetic field definition from `Solenoid_Coil_half_length` to `1.2 * Solenoid_Coil_half_length`
+
+* 2026-04-30 sss ([PR#593](https://github.com/key4hep/k4geo/pull/593))
+  - Remove some unused variables about which gcc16 was warning.
+
+* 2026-04-23 Giovanni Marchiori ([PR#591](https://github.com/key4hep/k4geo/pull/591))
+  - add some constants used for calculation of solenoid radii in ALLEGRO
+
+* 2026-04-23 armin-ilg ([PR#557](https://github.com/key4hep/k4geo/pull/557))
+  - Update of IDEA/ALLEGRO vertex detector to enable having part of the sensor insensitive (in thickness). The ultra-light, curved vertex detector can now be approximated by trapezoidal volumes, allowing track reconstruction with conformal tracking.
+  - Update of IDEA/ALLEGRO silicon wrapper: Only two layers and disks per side, leading to at least one hit almost everywhere. 4x4 cm^2 large sensors, both in barrel and disks. Simplification of disk design featuring ring-like module arrangement. Ferris-wheel geometry of silicon wrapper barrel supporting modules from and outside support shell, which is sitting on the drift chamber outer wall.
+
+* 2026-04-20 Thomas Madlener ([PR#579](https://github.com/key4hep/k4geo/pull/579))
+  - Use the more hierarchical detector drivers for MuSIC_v2 introduced in #549 in more detector concepts to facilitate conversion to  ACTS
+
+* 2026-04-20 SanghyunKo ([PR#560](https://github.com/key4hep/k4geo/pull/560))
+  - Add neighborhood finding algorithm for the IDEA o2 crystal dual-readout calorimeter
+  - Add CellID bit for distinguishing the Cherenkov/scintillation channel of the crystal dual-readout calorimeter
+
+* 2026-04-14 Erich Varnes ([PR#589](https://github.com/key4hep/k4geo/pull/589))
+  This PR pulls back an accidental change to the detector geometry that was causing CI tests to fail due to inconsistency between the geometry and neighbors map file.
+
+* 2026-04-14 Thomas Madlener ([PR#588](https://github.com/key4hep/k4geo/pull/588))
+  - Revert changes introduced in [#570](https://github.com/key4hep/k4geo/pull/570) that removed the majority of the components from `ILD_FCCee_v01`
+
+* 2026-04-10 Erich Varnes ([PR#587](https://github.com/key4hep/k4geo/pull/587))
+  Change the names of xml parameters related to the ECal endcap so that all of them begin with the prefix "EMEC".  This required corresponding changes in the geometry and segmentation codes.  
+  
+  An entry was also added to the materials.xml file, corresponding to sintered tungsten (10% copper mixture), which might be used for the absorbers.
+
+* 2026-04-09 Giovanni Marchiori ([PR#586](https://github.com/key4hep/k4geo/pull/586))
+  - Restore readout used for simulation of FCC-hh ECAL
+
+* 2026-04-06 sss ([PR#585](https://github.com/key4hep/k4geo/pull/585))
+  - Copy FCChh configuration from FCCDetectors, adjusting it to work with k4geo.
+
+* 2026-03-30 BrieucF ([PR#584](https://github.com/key4hep/k4geo/pull/584))
+  - [ALLEGRO] Move B field definition in the ECAl barrel xml since the solenoid is tight to the ECAL barrel (they share the same cryostat. This ensures that the derivation of the sampling fraction is consistent with the conditions used in productions for physics.
+
+* 2026-03-29 sss ([PR#582](https://github.com/key4hep/k4geo/pull/582))
+  - Fix cell edge calculation for HCal endcap grouped row segmentation.
+
+* 2026-03-27 Juan Miguel Carceller ([PR#583](https://github.com/key4hep/k4geo/pull/583))
+  - volV[1] was unconditionally accessed to construct surf1, but petalSensor only pushes a second element when double_sided == 1. Now the construction is guarded with std::optional<VolPlane> and only accessed when `double_sided == 1`.
+
+* 2026-03-19 Andre Sailer ([PR#577](https://github.com/key4hep/k4geo/pull/577))
+  - TPCSDAction: mark particles as having created hits if they leave hits in the TPC. I am fairly sure, this is necessary to fix the issue of backscattered particles' MC History for ILD (see https://github.com/AIDASoft/DD4hep/issues/471)
+
+* 2026-03-19 Thomas Madlener ([PR#575](https://github.com/key4hep/k4geo/pull/575))
+  - Introduce a `add_ddsim_gun_test` to facilitate adding simple tests that essentially ensure that a geometry can be loaded and used for simulation.
+
+* 2026-03-17 sss ([PR#580](https://github.com/key4hep/k4geo/pull/580))
+  - Fix a compilation warning seen with clang.
+
+* 2026-03-10 Jiashun Luo ([PR#574](https://github.com/key4hep/k4geo/pull/574))
+  Reduce thickness of last ALLEGRO ECAL barrel layer by 0.1 micron to avoid 49 nm overlap with volume beyond active material
+
+* 2026-03-10 Erich Varnes ([PR#569](https://github.com/key4hep/k4geo/pull/569))
+  The code for calculating the phi position of cells in the endcap turbine calorimeter was simplified to make it more efficient and understandable.  Comments were added to further facilitate understanding.  The output values are unchanged.
+
+* 2026-03-09 Thomas Madlener ([PR#570](https://github.com/key4hep/k4geo/pull/570))
+  - Remove unnecessary `<info>` tags from xml files that are not the top level detector compact files. See #544 for a discussion about this.
+    - Some were handled manually be me. The bulk of the work was done via some Claude automation.
+  - Add a script to check whether the `description.header().name()` of a loaded detector gives the expected value and use it in tests to enforce that the convention of using the stem of the top level xml file as a detector name is followed.
+    - e.g. `FCCee/CLD/compact/CLD_o2_v08/CLD_o2_v08.xml` will report `"CLD_o2_v08"` as its name.
+
+* 2026-03-09 sss ([PR#567](https://github.com/key4hep/k4geo/pull/567))
+  - Fixes/additions for FCCSWEndcapTurbine_k4geo.
+
+* 2026-03-06 Thomas Madlener ([PR#549](https://github.com/key4hep/k4geo/pull/549))
+  - Introduce new versions of `TrackerEndcap_o2_v07` and `VertexEndcap_o1_v07` based on the corresponding `v06` versions.
+    - Introduce a `layer_pos` (and `layer_neg` if `reflect == True`) `DetElement` and an assembly volume to make the resulting subdetector more hierarchical. This allows one to more easily walk the geometry tree as now the modules are placed into dedicated layers instead of being just placed into the top level sub detector volume.
+  - Use the new versions for the `MAIA_v0` geometry.
+  - **Other geometries that want this behavior have to actively opt-in!**
+
+* 2026-03-02 Archil Durglishvili ([PR#562](https://github.com/key4hep/k4geo/pull/562))
+  - HCAL endcap phi-row segmentation class (FCCSWHCalPhiRow_k4geo) is updated to group cells into the longitudinal pseudo-layers. This allows direct use of the HCAL endcap in the PandoraPFA without modifying LCPseudoLayerPlugin of LCContent. 
+  - A bug is fixed that caused incorrect cell positions in the negative-z part HCAL endcap in case of phi-row segmentation.
+
+* 2026-02-23 sss ([PR#564](https://github.com/key4hep/k4geo/pull/564))
+  - Fix a bunch of unused variable warnings seen with gcc16.
+
+* 2026-02-23 sss ([PR#563](https://github.com/key4hep/k4geo/pull/563))
+  - Fix some compilation failures seen with gcc16. Need to include <climits> for CHAR_BIT.
+
+* 2026-02-20 Lorenzo Pezzotti ([PR#558](https://github.com/key4hep/k4geo/pull/558))
+  - Added calo hit contributions in the hadronic calorimeter of IDEA_o2 to store the time of arrival of photons (photo-electrons) at SiPMs. Divided the time of arrivals into temporal bins.
+
+* 2026-02-17 Giovanni Marchiori ([PR#561](https://github.com/key4hep/k4geo/pull/561))
+  - Add to debug printout of ECal barrel with inclined absorbers the information about cellIDs span by cells at lateral surface of calorimeter
+
+* 2026-02-09 Jacopo Fanini ([PR#559](https://github.com/key4hep/k4geo/pull/559))
+  - Corrected a typo in the visualisation tags of ALLEGRO compact files and CLD_o4_v05
+
+* 2026-02-05 Daniel Jeans ([PR#552](https://github.com/key4hep/k4geo/pull/552))
+  - this code previously used a mixture of dimensions calculated in the xml description, and the more basic parameters from which they are calculated. Now use those calculated in the compact description, explicitly remove others. 
+  - remove duplicated material in QD0 cryostat (remove qd0_cryostat, duplicate of qd0_cryostat_wall).
+
+* 2026-02-03 Giovanni Marchiori ([PR#556](https://github.com/key4hep/k4geo/pull/556))
+  - fix crash when cryo of noble liquid calorimeter  is made active
+
+* 2026-01-16 Juan Miguel Carceller ([PR#555](https://github.com/key4hep/k4geo/pull/555))
+  - Remove a few unused files related to CI and tests, all ten years older or more
+
+* 2026-01-16 Daniel Jeans ([PR#551](https://github.com/key4hep/k4geo/pull/551))
+  - Fix the logic of TPCAction: information of previous G4 steps was not correctly accessed.
+
+* 2026-01-13 Juan Miguel Carceller ([PR#554](https://github.com/key4hep/k4geo/pull/554))
+  - Remove unused variable in LumiCal_o1_v02_geo.cpp to fix a compiler warning and some namespaces that are not being used
+
+* 2026-01-12 Erich Varnes ([PR#553](https://github.com/key4hep/k4geo/pull/553))
+  Update ECalEndcap_Turbine calibration and upstream xmls to keep in sync with default
+
 # v00-24
 
 * 2025-11-26 Lorenzo Pezzotti ([PR#545](https://github.com/key4hep/k4geo/pull/545))

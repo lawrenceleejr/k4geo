@@ -24,9 +24,8 @@ static dd4hep::Ref_t createHCal(dd4hep::Detector& lcdd, xml_det_t xmlDet, dd4hep
   // Make volume that envelopes the whole barrel; set material to air
   Dimension xDimensions(xmlDet.dimensions());
 
-  // sensitive detector type read from xml (for example "SimpleCalorimeterSD")
-  Dimension xSensitive = xmlDet.child(_U(sensitive));
-  sensDet.setType(xSensitive.typeStr());
+  // Set sensitive detector type
+  sensDet.setType("calorimeter");
 
   xml_comp_t xEndPlate = xmlDet.child(_Unicode(end_plate));
   double dZEndPlate = xEndPlate.thickness();
@@ -163,7 +162,7 @@ static dd4hep::Ref_t createHCal(dd4hep::Detector& lcdd, xml_det_t xmlDet, dd4hep
     dd4hep::printout(dd4hep::INFO, "HCalTileBarrel_o1_v02", "layer %d (cm): %.2f - %.2f", idxLayer, rminLayer,
                      rmaxLayer);
 
-    // alternate: even layers consist of tile sequence b, odd layer of tile sequence a
+    // alternate: even layers consist of tile sequence a, odd layer of tile sequence b
     unsigned int sequenceIdx = idxLayer % 2;
 
     dd4hep::Tube tileSequenceShape(rminLayer, rmaxLayer, 0.5 * dzSequence);

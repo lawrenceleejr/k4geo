@@ -16,11 +16,6 @@
 #include "XML/DocumentHandler.h"
 #include "XML/Utilities.h"
 
-#include "UTIL/LCTrackerConf.h"
-#include <UTIL/BitField64.h>
-#include <UTIL/BitSet32.h>
-#include <UTIL/ILDConf.h>
-
 using dd4hep::_toString;
 using dd4hep::Assembly;
 using dd4hep::Box;
@@ -41,6 +36,7 @@ using dd4hep::Tube;
 using dd4hep::Volume;
 using dd4hep::rec::ZPlanarData;
 
+namespace {
 ZPlanarData::LayerLayout buildLayerLayout(double radius, int staves, double phi0, double z0, Volume module,
                                           PlacedVolume sensor) {
   ZPlanarData::LayerLayout thisLayer;
@@ -76,6 +72,7 @@ ZPlanarData::LayerLayout buildLayerLayout(double radius, int staves, double phi0
 
   return thisLayer;
 }
+} // namespace
 
 static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector sens) {
   typedef std::vector<PlacedVolume> Placements;
@@ -88,13 +85,6 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
   std::map<std::string, Volume> volumes;
   std::map<std::string, Placements> sensitives;
   PlacedVolume pv;
-
-  // for encoding
-  std::string cellIDEncoding = sens.readout().idSpec().fieldDescription();
-  UTIL::BitField64 encoder(cellIDEncoding);
-  encoder.reset();
-  encoder[lcio::LCTrackerCellID::subdet()] = det_id;
-  encoder[lcio::LCTrackerCellID::side()] = lcio::ILDDetID::barrel;
 
   // --- create an envelope volume and position it into the world ---------------------
 
