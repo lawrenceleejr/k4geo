@@ -5,6 +5,35 @@
         <constant name="Nozzle_kink_max_r"  value="17.57473619*cm"/>
     </define>
     
+    <!--
+        Soft electrons, positrons and photons deep inside the tungsten are stopped to save CPU time.
+        To this end the inner tungsten part is split into shells, which touch and add up to the same shape:
+          Mid:  more than 3 cm of tungsten in every direction, including towards the bore
+          Core: more than 6 cm
+        The energy thresholds are such that this is at least 7 attenuation lengths for any photon the
+        stopped particles could make, and are too low for the production of neutrons. Hadrons and muons are never stopped,
+        as neutrons come out even from the middle of the nozzle.
+        To simulate everything, set both thresholds to 0. When changing the shape of the nozzle or
+        the thresholds, keep the depths and thresholds consistent.
+    -->
+    <define>
+        <constant name="Nozzle_mid_ekin_min"  value="0.5*MeV"/>
+        <constant name="Nozzle_core_ekin_min" value="1.0*MeV"/>
+    </define>
+
+    <limits>
+        <limitset name="NozzleMidLimits">
+            <limit name="ekin_min" particles="e-" value="Nozzle_mid_ekin_min/MeV" unit="MeV" />
+            <limit name="ekin_min" particles="e+" value="Nozzle_mid_ekin_min/MeV" unit="MeV" />
+            <limit name="ekin_min" particles="gamma" value="Nozzle_mid_ekin_min/MeV" unit="MeV" />
+        </limitset>
+        <limitset name="NozzleCoreLimits">
+            <limit name="ekin_min" particles="e-" value="Nozzle_core_ekin_min/MeV" unit="MeV" />
+            <limit name="ekin_min" particles="e+" value="Nozzle_core_ekin_min/MeV" unit="MeV" />
+            <limit name="ekin_min" particles="gamma" value="Nozzle_core_ekin_min/MeV" unit="MeV" />
+        </limitset>
+    </limits>
+
     <!--  Definition of the used visualization attributes    -->
     <display>
         <vis name="NozzleWVis" alpha="1.0" r="0.0" g="1.0" b="1.0" showDaughters="true" visible="true"/>
@@ -15,27 +44,128 @@
         <comment>Nozzle: new version for 10 TeV Muon Collider</comment>
         
         <detector name="NozzleW_right" type="DD4hep_PolyconeSupport" vis="NozzleWVis" region="NozzleRegion">
-            <comment>Internal part of the nozzle: Tungsten</comment>
+            <comment>Outer shell of the inner tungsten part, no limits</comment>
             <material name="Tungsten_Alloy"/>
             <zplane z="Nozzle_zmin" rmin="1*cm" rmax="1*cm" />
             <zplane z="15*cm" rmin="0.6*cm" rmax="2.58694*cm" />
-            <zplane z="Nozzle_kink_z" rmin="0.3*cm" rmax="Nozzle_kink_max_r" />
-            <zplane z="Nozzle_kink_z" rmin="0.3*cm" rmax="13.47473619*cm" />
-            <zplane z="204.48824*cm" rmin="0.6124092832*cm" rmax="13.47473619*cm" />
+            <zplane z="38*cm" rmin="0.5188235294*cm" rmax="6.642461322*cm" />
+            <zplane z="38*cm" rmin="3.55*cm" rmax="6.642461322*cm" />
+            <zplane z="77*cm" rmin="10.45*cm" rmax="13.519214868*cm" />
+            <zplane z="Nozzle_kink_z" rmin="10.45*cm" rmax="Nozzle_kink_max_r" />
+            <zplane z="Nozzle_kink_z" rmin="10.45*cm" rmax="13.47473619*cm" />
+            <zplane z="204.48824*cm" rmin="10.45*cm" rmax="13.47473619*cm" />
+            <zplane z="590*cm" rmin="39.6*cm" rmax="42.6219670336*cm" />
+            <zplane z="590*cm" rmin="1.7650505051*cm" rmax="42.6219670336*cm" />
             <zplane z="595*cm" rmin="1.78*cm" rmax="43*cm" />
         </detector>
 
+        <detector name="NozzleWBore_right" type="DD4hep_PolyconeSupport" vis="NozzleWVis" region="NozzleRegion">
+            <comment>Tungsten around the bore, no limits</comment>
+            <material name="Tungsten_Alloy"/>
+            <zplane z="38*cm" rmin="0.5188235294*cm" rmax="3.55*cm" />
+            <zplane z="77*cm" rmin="0.3811764706*cm" rmax="3.4*cm" />
+            <zplane z="Nozzle_kink_z" rmin="0.3*cm" rmax="3.31*cm" />
+            <zplane z="204.48824*cm" rmin="0.6124092832*cm" rmax="3.63*cm" />
+            <zplane z="590*cm" rmin="1.7650505051*cm" rmax="4.78*cm" />
+        </detector>
+
+        <detector name="NozzleWMidOuter_right" type="DD4hep_PolyconeSupport" vis="NozzleWVis" region="NozzleRegion" limits="NozzleMidLimits">
+            <comment>Tungsten more than 3 cm deep, outer half</comment>
+            <material name="Tungsten_Alloy"/>
+            <zplane z="38*cm" rmin="3.55*cm" rmax="3.55*cm" />
+            <zplane z="72*cm" rmin="3.4192307692*cm" rmax="9.5653846154*cm" />
+            <zplane z="72*cm" rmin="6.47*cm" rmax="9.5653846154*cm" />
+            <zplane z="77*cm" rmin="7.2866666667*cm" rmax="10.45*cm" />
+            <zplane z="78*cm" rmin="7.45*cm" rmax="10.45*cm" />
+            <zplane z="Nozzle_kink_z" rmin="7.45*cm" rmax="10.45*cm" />
+            <zplane z="204.48824*cm" rmin="7.45*cm" rmax="10.45*cm" />
+            <zplane z="585*cm" rmin="36.2*cm" rmax="39.2219311183*cm" />
+            <zplane z="585*cm" rmin="4.7650847611*cm" rmax="39.2219311183*cm" />
+            <zplane z="590*cm" rmin="4.78*cm" rmax="39.6*cm" />
+        </detector>
+
+        <detector name="NozzleWMidInner_right" type="DD4hep_PolyconeSupport" vis="NozzleWVis" region="NozzleRegion" limits="NozzleMidLimits">
+            <comment>Tungsten more than 3 cm deep, inner half</comment>
+            <material name="Tungsten_Alloy"/>
+            <zplane z="72*cm" rmin="3.4192307692*cm" rmax="6.47*cm" />
+            <zplane z="77*cm" rmin="3.4*cm" rmax="6.445*cm" />
+            <zplane z="78*cm" rmin="3.3960869565*cm" rmax="6.44*cm" />
+            <zplane z="Nozzle_kink_z" rmin="3.31*cm" rmax="6.31*cm" />
+            <zplane z="204.48824*cm" rmin="3.63*cm" rmax="6.63*cm" />
+            <zplane z="585*cm" rmin="4.7650847611*cm" rmax="7.77*cm" />
+        </detector>
+
+        <detector name="NozzleWCore_right" type="DD4hep_PolyconeSupport" vis="NozzleWVis" region="NozzleRegion" limits="NozzleCoreLimits">
+            <comment>Tungsten more than 6 cm deep</comment>
+            <material name="Tungsten_Alloy"/>
+            <zplane z="72*cm" rmin="6.47*cm" rmax="6.47*cm" />
+            <zplane z="78*cm" rmin="6.44*cm" rmax="7.45*cm" />
+            <zplane z="Nozzle_kink_z" rmin="6.31*cm" rmax="7.45*cm" />
+            <zplane z="204.48824*cm" rmin="6.63*cm" rmax="7.45*cm" />
+            <zplane z="585*cm" rmin="7.77*cm" rmax="36.2*cm" />
+        </detector>
+
         <detector name="NozzleW_left" type="DD4hep_PolyconeSupport" vis="NozzleWVis" region="NozzleRegion">
-            <comment>Internal part of the nozzle: Tungsten</comment>
+            <comment>Outer shell of the inner tungsten part, no limits</comment>
             <material name="Tungsten_Alloy"/>
             <zplane z="-Nozzle_zmin" rmin="1*cm" rmax="1*cm" />
             <zplane z="-15*cm" rmin="0.6*cm" rmax="2.58694*cm" />
-            <zplane z="-Nozzle_kink_z" rmin="0.3*cm" rmax="Nozzle_kink_max_r" />
-            <zplane z="-Nozzle_kink_z" rmin="0.3*cm" rmax="13.47473619*cm" />
-            <zplane z="-204.48824*cm" rmin="0.6124092832*cm" rmax="13.47473619*cm" />
+            <zplane z="-38*cm" rmin="0.5188235294*cm" rmax="6.642461322*cm" />
+            <zplane z="-38*cm" rmin="3.55*cm" rmax="6.642461322*cm" />
+            <zplane z="-77*cm" rmin="10.45*cm" rmax="13.519214868*cm" />
+            <zplane z="-Nozzle_kink_z" rmin="10.45*cm" rmax="Nozzle_kink_max_r" />
+            <zplane z="-Nozzle_kink_z" rmin="10.45*cm" rmax="13.47473619*cm" />
+            <zplane z="-204.48824*cm" rmin="10.45*cm" rmax="13.47473619*cm" />
+            <zplane z="-590*cm" rmin="39.6*cm" rmax="42.6219670336*cm" />
+            <zplane z="-590*cm" rmin="1.7650505051*cm" rmax="42.6219670336*cm" />
             <zplane z="-595*cm" rmin="1.78*cm" rmax="43*cm" />
         </detector>
 
+        <detector name="NozzleWBore_left" type="DD4hep_PolyconeSupport" vis="NozzleWVis" region="NozzleRegion">
+            <comment>Tungsten around the bore, no limits</comment>
+            <material name="Tungsten_Alloy"/>
+            <zplane z="-38*cm" rmin="0.5188235294*cm" rmax="3.55*cm" />
+            <zplane z="-77*cm" rmin="0.3811764706*cm" rmax="3.4*cm" />
+            <zplane z="-Nozzle_kink_z" rmin="0.3*cm" rmax="3.31*cm" />
+            <zplane z="-204.48824*cm" rmin="0.6124092832*cm" rmax="3.63*cm" />
+            <zplane z="-590*cm" rmin="1.7650505051*cm" rmax="4.78*cm" />
+        </detector>
+
+        <detector name="NozzleWMidOuter_left" type="DD4hep_PolyconeSupport" vis="NozzleWVis" region="NozzleRegion" limits="NozzleMidLimits">
+            <comment>Tungsten more than 3 cm deep, outer half</comment>
+            <material name="Tungsten_Alloy"/>
+            <zplane z="-38*cm" rmin="3.55*cm" rmax="3.55*cm" />
+            <zplane z="-72*cm" rmin="3.4192307692*cm" rmax="9.5653846154*cm" />
+            <zplane z="-72*cm" rmin="6.47*cm" rmax="9.5653846154*cm" />
+            <zplane z="-77*cm" rmin="7.2866666667*cm" rmax="10.45*cm" />
+            <zplane z="-78*cm" rmin="7.45*cm" rmax="10.45*cm" />
+            <zplane z="-Nozzle_kink_z" rmin="7.45*cm" rmax="10.45*cm" />
+            <zplane z="-204.48824*cm" rmin="7.45*cm" rmax="10.45*cm" />
+            <zplane z="-585*cm" rmin="36.2*cm" rmax="39.2219311183*cm" />
+            <zplane z="-585*cm" rmin="4.7650847611*cm" rmax="39.2219311183*cm" />
+            <zplane z="-590*cm" rmin="4.78*cm" rmax="39.6*cm" />
+        </detector>
+
+        <detector name="NozzleWMidInner_left" type="DD4hep_PolyconeSupport" vis="NozzleWVis" region="NozzleRegion" limits="NozzleMidLimits">
+            <comment>Tungsten more than 3 cm deep, inner half</comment>
+            <material name="Tungsten_Alloy"/>
+            <zplane z="-72*cm" rmin="3.4192307692*cm" rmax="6.47*cm" />
+            <zplane z="-77*cm" rmin="3.4*cm" rmax="6.445*cm" />
+            <zplane z="-78*cm" rmin="3.3960869565*cm" rmax="6.44*cm" />
+            <zplane z="-Nozzle_kink_z" rmin="3.31*cm" rmax="6.31*cm" />
+            <zplane z="-204.48824*cm" rmin="3.63*cm" rmax="6.63*cm" />
+            <zplane z="-585*cm" rmin="4.7650847611*cm" rmax="7.77*cm" />
+        </detector>
+
+        <detector name="NozzleWCore_left" type="DD4hep_PolyconeSupport" vis="NozzleWVis" region="NozzleRegion" limits="NozzleCoreLimits">
+            <comment>Tungsten more than 6 cm deep</comment>
+            <material name="Tungsten_Alloy"/>
+            <zplane z="-72*cm" rmin="6.47*cm" rmax="6.47*cm" />
+            <zplane z="-78*cm" rmin="6.44*cm" rmax="7.45*cm" />
+            <zplane z="-Nozzle_kink_z" rmin="6.31*cm" rmax="7.45*cm" />
+            <zplane z="-204.48824*cm" rmin="6.63*cm" rmax="7.45*cm" />
+            <zplane z="-585*cm" rmin="7.77*cm" rmax="36.2*cm" />
+        </detector>
 
         <detector name="NozzleBCH_right" type="DD4hep_PolyconeSupport" vis="NozzleBCHVis" region="NozzleRegion">
             <comment>Middle part of the nozzle: Borated Polyehtylene</comment>
