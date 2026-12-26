@@ -190,6 +190,28 @@
     <include ref="YokeBarrel_o1_v01_01.xml"/>
     <include ref="YokeEndcap_o1_v01_01.xml"/>
 
+    <!-- Truth particles are only kept if they are created in this volume (or are linked to what is kept).
+         It is the tracker without the nozzles, as nozzle showers otherwise dominate the output size.
+         Only used by ddsim with: part.userParticleHandler = "Geant4TVUserParticleHandler"
+         The inner radii follow the outer surface of the nozzles in Nozzle_10deg_v0.xml -->
+    <define>
+        <constant name="tracking_volume_nozzle_r" value="Nozzle_kink_max_r + (tracker_region_zmax - Nozzle_kink_z)*(55*cm - Nozzle_kink_max_r)/(595*cm - Nozzle_kink_z)"/>
+    </define>
+    <parallelworld_volume name="tracking_volume" anchor="/world" material="Air" connected="false" vis="SupportVis">
+        <shape type="Polycone" material="Air">
+            <zplane z="-tracker_region_zmax" rmin="tracking_volume_nozzle_r" rmax="tracker_region_rmax"/>
+            <zplane z="-Nozzle_kink_z"       rmin="Nozzle_kink_max_r"        rmax="tracker_region_rmax"/>
+            <zplane z="-15*cm"               rmin="2.58694*cm"               rmax="tracker_region_rmax"/>
+            <zplane z="-Nozzle_zmin"         rmin="1*cm"                     rmax="tracker_region_rmax"/>
+            <zplane z="-Nozzle_zmin"         rmin="0"                        rmax="tracker_region_rmax"/>
+            <zplane z="Nozzle_zmin"          rmin="0"                        rmax="tracker_region_rmax"/>
+            <zplane z="Nozzle_zmin"          rmin="1*cm"                     rmax="tracker_region_rmax"/>
+            <zplane z="15*cm"                rmin="2.58694*cm"               rmax="tracker_region_rmax"/>
+            <zplane z="Nozzle_kink_z"        rmin="Nozzle_kink_max_r"        rmax="tracker_region_rmax"/>
+            <zplane z="tracker_region_zmax"  rmin="tracking_volume_nozzle_r" rmax="tracker_region_rmax"/>
+        </shape>
+    </parallelworld_volume>
+
     <plugins>
         <plugin name="DD4hepVolumeManager"/>
         <plugin name="InstallSurfaceManager"/>
