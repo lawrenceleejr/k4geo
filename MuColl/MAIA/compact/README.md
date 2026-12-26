@@ -38,5 +38,5 @@ To leave them out, which does not change the simulation or the energy, time and 
     ddsim --part.userParticleHandler Geant4TVUserParticleHandler ...
 
 or `SIM.part.userParticleHandler = "Geant4TVUserParticleHandler"` in the steering file. Hits from a particle that
-is left out are linked to its closest ancestor that is kept, and tracker hits are then flagged as produced by a
-secondary. Do not use it to study leakage from the nozzles.
+is left out are linked to its closest ancestor that is kept, without always being flagged as produced by a
+secondary (`isProducedBySecondary`). Do not use it to study leakage from the nozzles.
