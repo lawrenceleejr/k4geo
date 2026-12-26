@@ -77,6 +77,8 @@ namespace sim {
     std::map<const G4LogicalVolume*, Shield> m_shields{};
     const Shield* m_lastShield{nullptr};
     std::unordered_set<int> m_flagged{};
+    /// Secondaries made before their parent was flagged: these would still have been simulated
+    std::unordered_set<const G4Track*> m_spared{};
 
     std::size_t m_steps{0}, m_nozzleSteps{0}, m_flaggedSteps{0}, m_stopped{0};
     std::size_t m_sensitiveSteps{0}, m_lostSteps{0};
@@ -107,6 +109,7 @@ namespace sim {
 
     void beginEvent(const G4Event*) {
       m_flagged.clear();
+      m_spared.clear();
       if (!m_region) {
         m_region = G4RegionStore::GetInstance()->GetRegion(m_regionName, false);
         if (!m_region)
@@ -133,9 +136,10 @@ namespace sim {
 
       ++m_stopped;
       m_stoppedEnergy += track->GetKineticEnergy();
-      if (m_dryRun)
+      if (m_dryRun) {
         m_flagged.insert(track->GetTrackID());
-      else
+        m_spared.insert(step->GetSecondary()->begin(), step->GetSecondary()->end());
+      } else
         track->SetTrackStatus(fStopAndKill);
     }
 
@@ -144,7 +148,7 @@ namespace sim {
     bool audit(const G4Step* step, const G4LogicalVolume* volume) {
       const G4Track* track = step->GetTrack();
       // Geant4 tracks parents before their secondaries, so looking one generation up is enough
-      if (track->GetCurrentStepNumber() == 1 && m_flagged.count(track->GetParentID()))
+      if (track->GetCurrentStepNumber() == 1 && !m_spared.erase(track) && m_flagged.count(track->GetParentID()))
         m_flagged.insert(track->GetTrackID());
       const bool flagged = m_flagged.count(track->GetTrackID());
       m_flaggedSteps += flagged;
